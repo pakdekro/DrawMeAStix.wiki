@@ -1,10 +1,13 @@
 # Contributing
 
-There is no `CONTRIBUTING.md` in the repository. The
-[README](https://github.com/pakdekro/DrawMeAStix/blob/main/README.md) holds the
-quick start and the short form of the conventions; this page is the longer
-version, meant for the moment you actually have the tree open and a check has
-just gone red.
+[CONTRIBUTING.md](https://github.com/pakdekro/DrawMeAStix/blob/main/CONTRIBUTING.md)
+is the short form, and it is enough to get a change written and checked: what
+you need, the commands, the conventions.
+
+This page is the longer version, meant for the moment you actually have the tree
+open and a check has just gone red. It says what each suite proves rather than
+how to run it, and it carries the traps that have already cost somebody an
+afternoon.
 
 ## What you need, and only when you need it
 

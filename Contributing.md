@@ -157,28 +157,37 @@ unrelated changes cannot do that for either of them.
 
 The rule is the README's
 [Language](https://github.com/pakdekro/DrawMeAStix/blob/main/README.md#conventions)
-bullet: English everywhere a reader meets it, no i18n layer, three deliberate
-exceptions. What that bullet does not say is where the tree has already drifted
-from it, and what enforces the rest.
+bullet: English everywhere, no i18n layer. What that bullet does not say is
+where the tree still differs from it, and what enforces the rest.
 
-- **test descriptions**, the `describe` and `it` labels, which only ever surface
-  in the output of a test run;
-- **commit messages**, per the README. The history since 1.0 is in English
-  though, so read `git log` rather than this sentence if you want to match what
-  is actually there;
-- **golden-vector fixtures** keep their non-ASCII names (`Opération Héron`,
-  `Δοκιμή Unicode`, `ПлохойСофт`). They exist to exercise JCS canonicalisation
-  on non-ASCII, and translating them would delete the thing under test.
+The rule widened in steps rather than at once. The interface went first, then
+the code comments with 1.1.0, then the commit messages and test descriptions.
+Nothing is being rewritten backwards, so the older history and some `describe`
+labels are still French. Read `git log` for what a message should look like and
+write yours in English.
+
+**Golden-vector fixtures** are the one standing exception and keep their
+non-ASCII names (`Opération Héron`, `Δοκιμή Unicode`, `ПлохойСофт`). They exist
+to exercise JCS canonicalisation on non-ASCII, and translating them would delete
+the thing under test.
 
 The rule is executable, up to a point. `frontend/src/i18n.test.ts` strips
-comments from every `.tsx` file that is not a test, then looks for accented
-Latin strings in JSX text and string literals. A French comment has nothing to
-fear, and that is the intent.
+comments from every source that is not a test, then looks for accented Latin
+strings in JSX text and string literals. A French comment has nothing to fear,
+and that is the intent.
 
-Its two blind spots are worth knowing, because both have already let a string
-through. It reads `.tsx` only, so French sitting in a `.ts` module is invisible
-to it. And it keys on accents, so an unaccented French label passes untouched:
-that is exactly how one survived in the export result until a human noticed.
+**It keys on accents, and that is the blind spot that matters.** French written
+without them goes straight through. Crossing `/usr/share/dict/french` with
+`american-english` over 3000 strings turned up 25 at once: error messages
+mostly, but also one sitting in the content of an enrichment note, which meant
+it travelled into exported STIX bundles. That audit cannot become a test, it
+flags a British spelling or a CSS class name two times out of three. Read the
+interface now and then.
+
+The corpus used to be `.tsx` only, on the assumption that a string reaching the
+screen comes from a component. It was false, and the lint messages, the
+narrative and the markdown export went unwatched for months. It now covers the
+`.ts` modules and the build scripts too.
 
 ## Reporting a vulnerability
 

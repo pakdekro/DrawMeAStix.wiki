@@ -52,9 +52,11 @@ Then serve `frontend/dist/` from whatever you already run: nginx, Caddy, Apache,
 
 This one bites people who deploy to `http://10.0.0.12:8000` and wonder why nothing works.
 
-The application calls `crypto.randomUUID()` to mint local identifiers (investigations, imported objects, enrichment endpoints) and `crypto.subtle.digest()` to compute the SHA-256 fingerprint that every export carries. Browsers expose both only in a **secure context**: HTTPS, or an origin on `localhost` / `127.0.0.1`. Over plain HTTP on any other hostname they are simply absent, and the failure is not graceful: creating an investigation throws, and exporting cannot produce its fingerprint.
+The application calls `crypto.randomUUID()` to mint local identifiers (investigations, imported objects, enrichment endpoints) and `crypto.subtle.digest()` to compute the SHA-256 fingerprint that every export carries. Browsers expose both only in a **secure context**: HTTPS, or an origin on `localhost` / `127.0.0.1`. Over plain HTTP on any other hostname they are simply absent, so nothing can be recorded and nothing can be exported.
 
-So: `localhost` for a try, real TLS for anything shared. The image itself listens on plain HTTP port 80 and ships no HSTS header, because TLS is expected to terminate in front of it, at your reverse proxy or load balancer, which is also where HSTS belongs.
+**The application now says so on its front page** instead of starting and throwing at the first click. It checks for the two functions before mounting, and when they are missing it renders an explanation and the two ways out rather than the canvas. That check exists because this page did not save anyone: the failure used to surface as `crypto.randomUUID is not a function` halfway through a first try, and nobody reads a self-hosting page before the thing breaks.
+
+So: `localhost` for a try, real TLS for anything shared. The image itself listens on plain HTTP port 80 and ships no HSTS header, because TLS is expected to terminate in front of it, at your reverse proxy or load balancer, which is also where HSTS belongs. That also means **no server-side setting can fix this for you**: your proxy hands the container plain HTTP even when the browser sees HTTPS, so the container cannot tell the two situations apart. Only the browser knows, which is why the check lives in the page.
 
 ## The lines that carry the reference domain
 

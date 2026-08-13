@@ -98,6 +98,37 @@ change.
 
 ---
 
+## "This page needs a secure context", or `crypto.randomUUID is not a function`
+
+**What you see.** Either a page explaining that the browser withholds the
+cryptographic functions the tool needs, or, on a build older than this check,
+`crypto.randomUUID is not a function` at the first thing you try to create.
+Both have the same cause.
+
+**Cause.** You are reaching the application over plain HTTP under a hostname
+that is not `localhost`, typically an IP address on a LAN. Browsers restrict
+`crypto.randomUUID` and `crypto.subtle` to secure contexts, and the
+application uses the first for every identifier it mints and the second for
+the fingerprint on every export. Neither is optional, so it refuses to start
+rather than let you build an investigation that cannot be saved or exported.
+
+**Fix.** Put TLS in front of it, or reach it through localhost. A tunnel does
+the job for a quick look:
+
+```bash
+ssh -L 8000:localhost:8000 you@the-host
+# then open http://localhost:8000
+```
+
+**What will not work.** Anything you try on the server side. Your reverse
+proxy forwards plain HTTP to the container even when the browser is on HTTPS,
+so the container cannot tell a working deployment from a broken one. An HSTS
+header is ignored when it arrives over plain HTTP, and a redirect to HTTPS
+without a certificate to land on only turns the error into a refused
+connection.
+
+[Self-hosting](Self-hosting) has the longer version.
+
 ## The small-screen card instead of the canvas
 
 **What you see.** A presentation card ("The CTI analyst's STIX scratchpad"),

@@ -142,6 +142,31 @@ Once source and target are picked, the verb dialog opens, exactly as it does for
 
 The two `help` entries are the ones that open a new tab: the STIX guide on the `#/guide` route, and https://app.drawmeastix.io/about. `Enrichment endpoints…` opens a dialog in place, and `Back to investigations` takes you to the investigation list. Endpoint configuration is covered by [Enrichment-sidecar](Enrichment-sidecar), export by [Exporting](Exporting).
 
+## What a name field suggests
+
+The name field of an object offers what it can from two characters typed, from three corpora that never overlap. Nothing is ever filled in for you: a suggestion is picked or ignored.
+
+| Object being named | What is offered | Where it comes from |
+| --- | --- | --- |
+| Intrusion set, threat actor | ATT&CK groups, then about 850 more adversary names | ATT&CK Enterprise, plus the MISP threat-actor galaxy |
+| Malware, tool, technique | The matching ATT&CK entries | ATT&CK Enterprise |
+| Location | The ISO 3166-1 countries, by name or by code | the `iso-codes` standard |
+| Everything else | Nothing, it is a plain field | |
+
+The right-hand column of the list names the source: a MITRE identifier (`G0016`, `T1566`) for an ATT&CK entry, `misp` for a name MITRE does not carry, the two-letter code for a country. That is not decoration. Picking an ATT&CK entry writes a `mitre-attack` external reference into the exported bundle; picking a `misp` one writes none, because there is no MITRE number to point at and inventing one would be a lie in somebody else's platform.
+
+**Why countries are worth a list of their own.** A location identifier is computed from its name, so `FR`, `France` and `French Republic` are three different objects that will never merge, here or in the platform that reads the bundle. Type `FR`, pick France, and the country code and the type are filled in with it.
+
+**Why the actor list stops where it does.** MITRE and the MISP galaxy disagree about where an actor ends: MITRE folds UNC2452 into APT29, the galaxy keeps it separate. Offering both would hand you two canonical names for one adversary. So every galaxy actor whose name ATT&CK already resolves is dropped when the dataset is built, and ATT&CK wins. Typing `Midnight Blizzard` offers you APT29, as it should.
+
+The corpora are fetched on demand, never at startup, and a fetch that fails leaves the field working as a plain text input without saying anything.
+
+## Scenario forms
+
+A scenario slot holds as many values as your case has. The `+` next to a field label adds a line, `Enter` in a line does the same, and each line becomes its own object: three tools give three `uses`, two C2 addresses give two `communicates-with`. Typing the same name twice in one slot creates it once, since both would carry the same identifier.
+
+The line under the form is always there, in one of three states. It tells you what will come out **unlinked**, and which empty slot would connect it if you filled it in. It also tells you when a relationship was **not drawn**: when both ends of one hold several values, two domains and three addresses do not say which resolves to which, and the six links of every combination would be five false statements and one true one. Draw that pairing yourself on the canvas.
+
 ## Panels and folding
 
 | Element | Width | How it opens and closes |

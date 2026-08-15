@@ -17,19 +17,31 @@ and commit conventions, [Contributing](Contributing).
 | `frontend/src/` | the application: React canvas, STIX core, IndexedDB store | yes, in the analyst's tab |
 | `frontend/src/stix/` | the STIX core that ships: ids, bundle builder, importer, matrix, JCS, OASIS validation | yes |
 | `backend/app/stix_core/` | the reference STIX implementation in Python, on `stix2` | never |
-| `backend/scripts/` | generators of committed files: the golden fixtures, and the ATT&CK dataset | never, dev and CI only |
+| `backend/scripts/` | generators of committed files: the golden fixtures, and the three shipped datasets | never, dev and CI only |
 | `enricher/` | the optional passive-enrichment sidecar, a separate container | only if you start it |
 
 `backend/` is not a backend. It is a library and an oracle, and nothing in the
 Docker image serves it. See [Enrichment sidecar](Enrichment-sidecar) for the one
 component that does talk to the network.
 
-One script is not oracle work at all. `build_attack_dataset.py` distills MITRE's
-ATT&CK STIX into `frontend/public/attack-dataset.json`, a committed asset that
-`frontend/src/attack.ts` fetches once, on demand, for the palette in
-`components/AttackPalette.tsx`. So a production data file is generated from
-`backend/`, and following a new ATT&CK version means re-running that script and
-committing its output.
+Three scripts are not oracle work at all. `build_attack_dataset.py` distills
+MITRE's ATT&CK STIX into `frontend/public/attack-dataset.json`;
+`build_actors_dataset.py` distills the MISP threat-actor galaxy into
+`actors-dataset.json`; `build_countries_dataset.py` reads ISO 3166-1 out of the
+`iso-codes` package into `countries.json`. All three are committed assets that
+`frontend/src/` fetches once, on demand. So production data files are generated
+from `backend/`, and following a new version of a corpus means re-running its
+script and committing the output. The `Datasets` workflow does that every
+Monday and opens a pull request when something moved.
+
+These files are not decoration. They decide which spelling an analyst is
+offered, and our identifiers are computed from names, so they decide whether
+two people's objects merge on import. That is also why the actor corpus is
+arbitrated rather than merged: the galaxy and MITRE disagree on where an actor
+ends, MITRE folding UNC2452 into APT29 where the galaxy keeps it apart, so
+every galaxy actor whose name ATT&CK already resolves is dropped at build time.
+Shipping both spellings would manufacture the duplicate the whole project
+exists to avoid.
 
 ## No backend, and what that forces
 

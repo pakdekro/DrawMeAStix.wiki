@@ -50,6 +50,13 @@ never written. Run `npm test`, which is the same suite with the hook.
 **`golden-vectors.json` and `golden-bundle.json` are committed but generated.**
 Never edit them by hand. See [the golden vectors](#the-golden-vectors) below.
 
+**The three datasets under `frontend/public/` are committed but generated too.**
+`attack-dataset.json`, `actors-dataset.json` and `countries.json` come from
+three scripts under `backend/scripts/`, and the `Datasets` workflow regenerates
+them every Monday and opens a pull request when the content moved. Same rule:
+never edit them by hand. Run the actor script after the ATT&CK one, it reads
+its output to know which names are already resolved.
+
 ## Running the checks
 
 Three test suites and two lint passes. There is no linter for the frontend, no
@@ -90,6 +97,14 @@ Three independent jobs, so a red one tells you where the damage is.
 | `frontend` | `npm ci`, `npx tsc -b`, `npm test`, `npm run build` | the application itself: types, behaviour, or the build |
 | `stix-core` | ruff, pytest, then regenerate both golden files and demand an empty `git diff` | either the Python oracle broke, or the committed vectors no longer match what the oracle produces |
 | `enricher` | ruff, pytest | the sidecar, which nothing else depends on |
+
+A fourth workflow, `.github/workflows/datasets.yml`, runs on a schedule rather
+than on a pull request. It regenerates the shipped corpora every Monday, runs
+the frontend suite against them, and opens a pull request only if something
+moved. Deliberately not a direct commit: a corpus decides which spelling an
+analyst is offered, and since identifiers are computed from names, it decides
+whether two people's objects merge. The detection is automated, the decision
+stays human. Read that pull request rather than merging it on sight.
 
 **Read the annotations, not the logs.** GitHub exposes annotations publicly but
 gates the logs behind repository rights, so a contributor on a fork sees a red

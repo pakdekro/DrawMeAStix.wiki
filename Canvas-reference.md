@@ -28,9 +28,12 @@ The listeners test `ctrlKey || metaKey`, so on macOS Cmd works everywhere Ctrl i
 | --- | --- |
 | `/` | Open the canvas search bar |
 | `?` | Open or close the shortcut sheet |
+| `l` | Link focus: selecting an object rings what it is connected to |
+| `t` | Show or hide the labels written on the cards |
+| `Esc` | Show everything again, when a lens is dimming the canvas |
 | `Del` | Delete the selection |
 | `Ctrl` `click` or `Shift` `click` | Add an object to the selection |
-| drag | Start a relationship from an object's bottom handle onto another object |
+| drag | Start a relationship from a grip on any side of an object onto another object |
 | `Ctrl` `V` | Paste a screenshot from the clipboard as a capture pinned on the canvas |
 
 `Del` only. `Backspace` is not bound (`deleteKeyCode={['Delete']}`), which is deliberate on a canvas that sits one tab away from text entry.
@@ -129,7 +132,14 @@ Once source and target are picked, the verb dialog opens, exactly as it does for
 | Export STIX bundle… | export |
 | Export image / PDF / Markdown… | share |
 | Paste IOCs… | import |
-| Re-layout the graph | canvas |
+| Arrange the canvas by structure | canvas |
+| Show me: no indicator on it | lens |
+| Show me: no relationship at all | lens |
+| Show me: no TLP of its own | lens |
+| Show me: machine-supplied | lens |
+| Show me: the export will complain | lens |
+| Show everything again | lens |
+| Re-layout the graph by relationship | canvas |
 | Toggle the objects panel | Ctrl B |
 | Toggle the inspector | panel |
 | Undo the last deletion | Ctrl Z |
@@ -172,7 +182,7 @@ The line under the form is always there, in one of three states. It tells you wh
 | Element | Width | How it opens and closes |
 | --- | --- | --- |
 | Rail | 44 px | Always visible |
-| Left panel: Objects, ATT&CK, Scenarios | 180 px | One at a time. Click a rail icon to switch, click the active icon to fold. `Ctrl+B` folds and unfolds |
+| Left panel: Objects, ATT&CK, Scenarios, Labels | 180 px | One at a time. Click a rail icon to switch, click the active icon to fold. `Ctrl+B` folds and unfolds |
 | Right column: Inspector and Narrative tabs | 300 px | The topbar panel icon, the chevron in the tab bar, or the palette action |
 | Minimap | 200 px | Rendered only while the window is at least 1200 px wide |
 | Triage tray | bottom strip | Rail tray button, or the tray header. Hidden entirely when there are no candidates |
@@ -217,25 +227,75 @@ Multi-selection is also the input to `Relate the N selected objects to…` in th
 
 A caveat that bites in a second tab: if another tab writes to the same data, a banner appears saying what you see may be out of date. A bulk edit made after that would write back properties read before the change. The banner offers a Reload. Nothing merges automatically, and that is a decision, not an omission: the product is single-user.
 
-## The handles on a node, and what each one starts
+## Reading the canvas
 
-An entity node carries four handles. Two of them build STIX, two of them build annotation, and nothing crosses over.
+Three codes carry meaning on the canvas, and only one of them is named in the sidebar.
 
-| Handle | Position | What a drag from it starts | Ends up in the bundle |
+**The colour of a card** is its STIX type, and the Objects panel lists every type beside its colour, so that one needs no legend. Jewel tones are SDO, muted tones are SCO.
+
+**The colour of a relationship** is not its verb. STIX has twenty-six verbs available here, and six more hues on top of the eighteen the objects already carry would say "these differ" far louder than they differ. What an analyst reads off a graph is coarser than the verb anyway, so the colour answers one of five questions and the verb stays written on the line for the detail.
+
+| Family | The question | Verbs |
+| --- | --- | --- |
+| Attribution | Who is behind it | `attributed-to`, `impersonates`, `owns`, `authored-by` |
+| Capability | What it wields, and is made of | `uses`, `drops`, `delivers`, `downloads`, `exploits`, `variant-of`, `consists-of`, `has` |
+| Victimology | Who and what it hits | `targets`, `compromises`, `exfiltrates-to` |
+| Detection | How it would be seen | `indicates`, `based-on` |
+| Infrastructure | Where it sits, what it talks to | `communicates-with`, `beacons-to`, `resolves-to`, `belongs-to`, `located-at`, `originates-from`, `hosts`, `controls` |
+| Unspecified | Only that they are related | `related-to`, and any verb this list does not know |
+
+A verb an import brings in that is not in the table reads as unclassified rather than being guessed into a family.
+
+**The diamond at a card's bottom right** says there is something to read. It is drawn only when the object carries a note, in the notes' own hue, and in the opinion hue when one of them is an opinion, which outranks a note. What carries the information is the presence of the mark and not its colour: a mark on every card would make you compare hues, a mark on four cards out of thirty is seen without looking. A card with nothing to say draws nothing, and offers its grip when you come near it.
+
+The legend, bottom right beside the minimap, carries the relationship families and the two annotation marks. It folds with the cross and stays folded, remembered under `dmas.legend-open`; nobody learns a colour code from a panel they have to go and find, and nobody wants it there a second week.
+
+## Lenses: asking the canvas a question
+
+The **Show** menu holds five questions. A lens moves nothing: it lights the objects that answer the question and steps everything else back, on whatever layout is on screen. `Esc` puts it away, and so does choosing the same lens again.
+
+| Lens | Lights |
+| --- | --- |
+| No indicator on it | Objects that are not the target of an `indicates`. Indicators themselves are never lit: an indicator is not something an indicator covers |
+| No relationship at all | Objects nothing touches, in either direction |
+| No TLP of its own | Objects that will inherit the marking chosen at export time |
+| Machine-supplied | What came from an import, a document or an enricher. Pasting IOCs counts as hand-made: the question is whether a human looked at it |
+| The export will complain | What the validator has something to say about, the same set the status bar counts |
+
+A relationship survives a lens only if both its ends did, or the answer would sit inside a web of bright lines going nowhere the question asked about. A note or a capture answers none of these questions, so it takes the verdict of the object it hangs off.
+
+One lens at a time, and the labels in the Labels panel share the same state: a label and a question cannot both be on, because two answers would fight over the same dimming.
+
+The lenses replaced seven arrangements that laid the objects out in blocks, one per answer. Those were built when the graph could not be drawn at all and made a virtue of ignoring the relationships; once **Arrange** could draw them, ignoring them stopped being a precaution and became the cost, since the answer to any of these questions is a set of objects and piling that set into a block takes away the context that made those objects mean anything.
+
+## The Labels panel
+
+The fourth rail icon lists the labels in use across the investigation, most used first, with how many objects carry each. Clicking one lights those objects, exactly like a lens.
+
+Labels are compared exactly and never case-folded. They are free text and they drift, so `ransomware` and `Ransomware` are two labels and a bundle exports them as two; folding them here would hide the drift at the moment a list makes it visible. This panel is the only place in the application where you see your own vocabulary at once, which is half of what it is for.
+
+`t` shows or hides the labels written on the cards, remembered under `dmas.card-labels`. Three chips is a third line of text on every object, and on a crowded canvas the same handful of labels comes round again and again, saying little for the ink it costs. The panel keeps listing them either way.
+
+## The grips on a node, and what each one starts
+
+An entity card offers a grip on each of its four sides, and one more at its bottom right corner. The four build STIX, the fifth builds annotation, and nothing crosses over.
+
+| Grip | Position | What a drag from it starts | Ends up in the bundle |
 | --- | --- | --- | --- |
-| Target | Top edge | Nothing. It receives a relationship | yes |
-| Source | Bottom edge | A STIX relationship. The verb dialog opens | yes |
-| Annotation | Right edge | An annotation link, and only to a capture | no |
+| Link | Middle of each side, four of them | A STIX relationship. The verb dialog opens | yes |
+| Annotation | Bottom right corner | An annotation link, and only to a capture | no |
 
-STIX flows top to bottom, the same axis the Re-layout button arranges the graph along, so an edge that points upwards on the canvas is telling you something.
+Each link grip is a source and a target laid one over the other, so a relationship can start from any side and finish on any side. They are hidden until you bring the pointer near the card, or select it: a mark drawn there permanently reads as "the line arrives here", and that stopped being true when the edges started anchoring themselves. While a link is being dragged, every card that could legally receive it shows its own grips, wherever the pointer happens to be.
 
-The annotation handle is a pair of overlapping handles, one in each direction, so a capture can be linked from either end. `onConnect` drops any STIX relationship that would start from there, which is why you cannot accidentally create a relationship by aiming at the wrong edge.
+There used to be two, a triangle at the top that received and a triangle at the bottom that started, and the graph was drawn along that axis. A relationship now meets a card on whichever side faces the other object, and fans out around the middle of that side when several of them want it, so **an edge pointing upwards on the canvas no longer tells you anything**. The arrowhead is what says which way it runs, and it always was.
 
-Capture nodes (a screenshot pasted with `Ctrl+V`) carry their pair of annotation handles on their left edge. Drag from there onto an entity, or from an entity's right handle onto the capture. Double-click a capture to open it full screen.
+The annotation grip is a pair of overlapping handles, one in each direction, so a capture can be linked from either end. `onConnect` drops any STIX relationship that would start from there, which is why you cannot accidentally create a relationship by aiming at the wrong corner. It is also the only grip that stays drawn at rest, and what it says then is not about links at all: see [Reading the canvas](#reading-the-canvas).
+
+Capture nodes (a screenshot pasted with `Ctrl+V`) carry their pair of annotation handles on their left edge. Drag from there onto an entity, or from an entity's annotation grip onto the capture. Double-click a capture to open it full screen.
 
 Pinned note cards carry a handle on the left too, but it is not connectable. A note's dashed link follows the entity the note belongs to; it is not something you draw, and it cannot be deleted on its own.
 
-The two kinds of edge are drawn so they cannot be confused: a STIX relationship is a solid line with an arrowhead and a verb label, an annotation link is dashed, unarrowed, and labelled `annotation` at most. Annotation links never reach the bundle, see [Exporting](Exporting).
+The two kinds of edge are drawn so they cannot be confused: a STIX relationship is a solid line, coloured by what it says, with an arrowhead and a verb label; an annotation link is dashed, unarrowed, grey, and labelled `annotation` at most. Annotation links never reach the bundle, see [Exporting](Exporting).
 
 ### Which way the relationship goes
 
@@ -275,7 +335,7 @@ The note card's button is a minus and not a cross for that reason: it takes the 
 | Depth | 25 entries, oldest dropped |
 | Coalescing window | 400 ms |
 | Restores | Entities (with their properties), relationships, deleted notes |
-| Fallback | With an empty stack, `Ctrl+Z` restores the positions from before the last Re-layout |
+| Fallback | With an empty stack, `Ctrl+Z` restores the positions from before the first Arrange |
 | Empty | Says "Nothing to undo." |
 
 The coalescing window is the detail that makes it usable. Deleting a node makes its edges vanish, and the canvas library reports the edges and the node as two separate events. Without coalescing, one gesture would need two `Ctrl+Z`, and the first would leave a node stripped of every relationship, which is worse than no undo at all. Everything pushed within 400 ms of the previous entry is undone as one block.
@@ -284,7 +344,7 @@ Order matters on restore: entities come back first, then relationships, then not
 
 The entry is only popped once the restores have gone through, so a failure leaves you able to retry. Restores write back on the original identifier, so pressing `Ctrl+Z` twice during a slow restore breaks nothing.
 
-Re-layout has its own Undo button next to the Re-layout button, and it appears only when there is a layout to go back to. `Ctrl+Z` falls back to it when the deletion stack is empty, because a `Ctrl+Z` that does nothing while an Undo button sits on screen is not defensible.
+**My layout** appears next to **Arrange** once there is a layout to go back to, and puts the objects where you had them however many arrangements you have tried since: the copy is taken once, before the first one, and not before each. `Ctrl+Z` falls back to it when the deletion stack is empty, because a `Ctrl+Z` that does nothing while that button sits on screen is not defensible.
 
 ## Small screens
 

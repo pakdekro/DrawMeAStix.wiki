@@ -100,7 +100,7 @@ Three things worth knowing before you press anything:
 
 **Accepting a duplicate merges.** If the object you accept is already on the canvas (same type, same value), it is absorbed into the one that is there rather than creating a twin, and you are told: *"…" was already on the canvas: its relationships joined it*. That convergence is usually the interesting part, for instance when two domains resolve to the same address.
 
-**Accepted objects land in the middle of your current view**, in the first free slot, not where the tray is. If the canvas is scrolled somewhere odd they will appear somewhere odd. The **Re-layout** button, top right of the canvas, sorts the whole graph out top to bottom afterwards, and its own **Undo** button appears next to it.
+**Accepted objects land in the middle of your current view**, in the first free slot, not where the tray is. If the canvas is scrolled somewhere odd they will appear somewhere odd. The **Arrange** button, top right of the canvas, draws the whole graph around what it is about afterwards: the most connected object in the middle, what it touches on a ring around it. **My layout** appears next to it and puts everything back where you had it.
 
 Nothing left in the tray is exported. The status bar keeps a **N awaiting triage** counter for that reason, and the export lint says it again on the way out.
 
@@ -128,7 +128,7 @@ It is the same API as manual entry, with the same matrix validation and the same
 
 ## 5. Relate
 
-Drag from the handle on the bottom edge of one object onto another. A dialog opens offering only the verbs STIX 2.1 allows between those two types, each with a sentence saying what it means, and you pick one.
+Drag from a grip on any side of one object onto another - they appear when the pointer comes near a card, and every card that can receive the link shows its own while you drag. A dialog opens offering only the verbs STIX 2.1 allows between those two types, each with a sentence saying what it means, and you pick one.
 
 For this case:
 

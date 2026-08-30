@@ -20,7 +20,7 @@ The listeners test `ctrlKey || metaKey`, so on macOS Cmd works everywhere Ctrl i
 
 `Ctrl+K` toggles: pressing it again on an open palette closes it.
 
-`Ctrl+B` folds whichever left panel is showing. If ATT&CK or Scenarios was open, the first press folds it and the second opens Objects, because the unfold target is always Objects.
+`Ctrl+B` folds whichever left panel is showing. If Frameworks or Scenarios was open, the first press folds it and the second opens Objects, because the unfold target is always Objects.
 
 ### Canvas, when the caret is not in a text field
 
@@ -98,7 +98,7 @@ This is the part a cheat sheet cannot carry, and the part that looks like a bug 
 
 ## The command palette
 
-`Ctrl+K` opens a single index over the canvas objects, object creation, ATT&CK, scenarios, relationships and actions. Before it existed, every capability lived behind its own panel, so you had to know where to look before you could look.
+`Ctrl+K` opens a single index over the canvas objects, object creation, the frameworks, scenarios, relationships and actions. Before it existed, every capability lived behind its own panel, so you had to know where to look before you could look.
 
 The filter is a subsequence match: `crx` finds `Corax`, `expc2` finds `Exfiltration Over C2 Channel`. It indexes names and identifiers only, never prose. When scenario descriptions were indexed, `corax` surfaced four unrelated scenarios, because in a long text almost any short sequence appears in order.
 
@@ -108,14 +108,14 @@ Groups, in order:
 | --- | --- | --- |
 | On this canvas | Every object on the canvas, jump and select | 6 |
 | Create | One line per SDO then SCO type | 6 |
-| ATT&CK | Techniques and the rest of the dataset, from 2 characters typed | 6 |
+| ATT&CK, F3 (fraud), ATLAS (AI systems), AADAPT (digital assets) | One group per framework, named after it, from 2 characters typed. "Impersonate Account Holder" and "Spearphishing" are not the same body of knowledge, and you are entitled to know which one answered | 6 each |
 | Scenarios | The built-in scenario templates | 6 |
 | Relationships | A single entry, reading `Relate two objects…` until something is selected | 6 |
 | Actions | The list below | 6 |
 
 Six per group is a readability cap, not a completeness one: type more to narrow.
 
-The ATT&CK dataset is several hundred entries and is fetched on the first open of the palette, never at startup. The palette must open instantly, offline included, even if that means having no techniques yet in that first second. If the fetch fails, the palette works without them and says nothing.
+A framework dataset is several hundred entries and is fetched on the first open of the palette, never at startup. The palette searches all four, so all four are loaded when it opens, and each is fetched once. The palette must open instantly, offline included, even if that means having no techniques yet in that first second. If the fetch fails, the palette works without them and says nothing.
 
 ### Relating from the keyboard
 
@@ -158,18 +158,35 @@ The name field of an object offers what it can from two characters typed, from t
 
 | Object being named | What is offered | Where it comes from |
 | --- | --- | --- |
-| Intrusion set, threat actor | ATT&CK groups, then about 850 more adversary names | ATT&CK Enterprise, plus the MISP threat-actor galaxy |
-| Malware, tool, technique | The matching ATT&CK entries | ATT&CK Enterprise |
+| Intrusion set, threat actor | ATT&CK groups, then about 850 more adversary names | ATT&CK, its three matrices, plus the MISP threat-actor galaxy |
+| Malware, tool, technique | The matching entries from the four corpora | ATT&CK, F3, ATLAS, AADAPT |
 | Location | The ISO 3166-1 countries, by name or by code | the `iso-codes` standard |
 | Everything else | Nothing, it is a plain field | |
 
-The right-hand column of the list names the source: a MITRE identifier (`G0016`, `T1566`) for an ATT&CK entry, `misp` for a name MITRE does not carry, the two-letter code for a country. That is not decoration. Picking an ATT&CK entry writes a `mitre-attack` external reference into the exported bundle; picking a `misp` one writes none, because there is no MITRE number to point at and inventing one would be a lie in somebody else's platform.
+The right-hand column of the list names the source: a MITRE identifier (`G0016`, `T1566`, `F1001`, `AML.T0051`, `ADT3003`) for an entry from one of the four corpora, `misp` for a name MITRE does not carry, the two-letter code for a country. That is not decoration. Picking one writes an external reference naming the knowledge base its number belongs to, `mitre-attack` or `mitre-f3` or `mitre-atlas` or `mitre-aadapt`; picking a `misp` one writes none, because there is no MITRE number to point at and inventing one would be a lie in somebody else's platform. The shape of a number cannot be used to guess: F3 publishes `T`-numbers of its own, so the framework is recorded next to the number rather than deduced from it.
 
 **Why countries are worth a list of their own.** A location identifier is computed from its name, so `FR`, `France` and `French Republic` are three different objects that will never merge, here or in the platform that reads the bundle. Type `FR`, pick France, and the country code and the type are filled in with it.
 
 **Why the actor list stops where it does.** MITRE and the MISP galaxy disagree about where an actor ends: MITRE folds UNC2452 into APT29, the galaxy keeps it separate. Offering both would hand you two canonical names for one adversary. So every galaxy actor whose name ATT&CK already resolves is dropped when the dataset is built, and ATT&CK wins. Typing `Midnight Blizzard` offers you APT29, as it should.
 
 The corpora are fetched on demand, never at startup, and a fetch that fails leaves the field working as a plain text input without saying anything.
+
+## The frameworks panel
+
+The magnifier on the rail opens one search field over four MITRE knowledge bases, with a row of chips above it for choosing which one is being searched: **ATT&CK** for the intrusion, **F3** for the fraud, **ATLAS** for attacks on AI systems, **AADAPT** for digital asset payments. Not four modes: one canvas, and a technique picked from any of them is a plain `attack-pattern` reached by the same verbs as any other. A case can therefore run from a phishing message to a wire transfer to a bridge in one graph and one bundle.
+
+| Framework | Holds | A number looks like |
+| --- | --- | --- |
+| ATT&CK | Enterprise, Mobile and ICS as one corpus, plus its groups, malware and tools | `T1566.002`, `G0016`, `S0002` |
+| F3 | The fraud matrix, eight tactics | `F1001`, and `T`-numbers of its own |
+| ATLAS | Attacks on AI systems, sixteen tactics | `AML.T0051` |
+| AADAPT | Exchanges, wallets, contracts, bridges, eleven tactics | `ADT3003` |
+
+**F3 is the one that overlaps.** It reuses 43 ATT&CK techniques by number and six of its eight tactics are ATT&CK tactics. Since our identifiers are computed from the number alone, a technique reached through F3 and the same one reached through ATT&CK are one object, not two cards saying the same thing. The dataset build takes ATT&CK's spelling back for the shared ones, and a test holds that line. ATLAS and AADAPT borrow nothing: they cross-reference ATT&CK, which is not the same as being it, so `ADT1195` stays its own object next to `T1195`.
+
+**What ends up in the bundle.** The card names the framework, the export writes an external reference to it, and F3, ATLAS and AADAPT references carry a url as well, because their sites are worth reaching and ATT&CK's does not need one. Absent means ATT&CK, so nothing already on a canvas changed meaning when the other three arrived.
+
+Under the search field, a link to a page per framework: `#/attack`, `#/f3`, `#/atlas`, `#/aadapt`. They are for reading a matrix rather than searching it, which is what you want the first time you meet one.
 
 ## Scenario forms
 
@@ -182,7 +199,7 @@ The line under the form is always there, in one of three states. It tells you wh
 | Element | Width | How it opens and closes |
 | --- | --- | --- |
 | Rail | 44 px | Always visible |
-| Left panel: Objects, ATT&CK, Scenarios, Labels | 180 px | One at a time. Click a rail icon to switch, click the active icon to fold. `Ctrl+B` folds and unfolds |
+| Left panel: Objects, Frameworks, Scenarios, Labels | 180 px | One at a time. Click a rail icon to switch, click the active icon to fold. `Ctrl+B` folds and unfolds |
 | Right column: Inspector and Narrative tabs | 300 px | The topbar panel icon, the chevron in the tab bar, or the palette action |
 | Minimap | 200 px | Rendered only while the window is at least 1200 px wide |
 | Triage tray | bottom strip | Rail tray button, or the tray header. Hidden entirely when there are no candidates |
@@ -249,6 +266,16 @@ A verb an import brings in that is not in the table reads as unclassified rather
 **The diamond at a card's bottom right** says there is something to read. It is drawn only when the object carries a note, in the notes' own hue, and in the opinion hue when one of them is an opinion, which outranks a note. What carries the information is the presence of the mark and not its colour: a mark on every card would make you compare hues, a mark on four cards out of thirty is seen without looking. A card with nothing to say draws nothing, and offers its grip when you come near it.
 
 The legend, bottom right beside the minimap, carries the relationship families and the two annotation marks. It folds with the cross and stays folded, remembered under `dmas.legend-open`; nobody learns a colour code from a panel they have to go and find, and nobody wants it there a second week.
+
+## The narrative, and the chronology
+
+The right column's second tab reads the graph back as prose, live, and it is generated from the relationships rather than written: same graph, same words, and no language model anywhere near it.
+
+What it holds depends on what you dated. With no dates it is one list, in the reading order of the attack chain, and it says nothing about chronology because there is nothing to say. As soon as a relationship carries a start time, the panel grows a **Chronology**: every dated statement, from every subject, in the order it happened, each line saying who did what and when. What carries no date follows it, under **Undated**, in the order it always had.
+
+**The hour, when you set one.** A relationship carries a date and, beside it, an optional time. STIX has no notion of a day: `start_time` is a timestamp with seconds and a `Z`, so a date-only window goes out as midnight UTC. Leaving the time empty therefore has to keep meaning "that day" rather than asserting midnight, which is why it is a second field and not one control. The chronology orders and groups to the minute, and midnight exactly reads back as a day.
+
+**A report gets one thing this panel does not**: the same chronology again, one timeline per subject. A 300px column read while working wants the case, not the case and its index. See [Exporting](Exporting) for that, and for drawing the chronology rather than listing it.
 
 ## Lenses: asking the canvas a question
 

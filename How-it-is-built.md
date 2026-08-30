@@ -24,12 +24,20 @@ and commit conventions, [Contributing](Contributing).
 Docker image serves it. See [Enrichment sidecar](Enrichment-sidecar) for the one
 component that does talk to the network.
 
-Three scripts are not oracle work at all. `build_attack_dataset.py` distills
-MITRE's ATT&CK STIX into `frontend/public/attack-dataset.json`;
-`build_actors_dataset.py` distills the MISP threat-actor galaxy into
-`actors-dataset.json`; `build_countries_dataset.py` reads ISO 3166-1 out of the
-`iso-codes` package into `countries.json`. All three are committed assets that
-`frontend/src/` fetches once, on demand. So production data files are generated
+Six scripts are not oracle work at all, and four of them do the same job for
+one knowledge base each: `build_attack_dataset.py` distills MITRE's ATT&CK STIX
+into `frontend/public/attack-dataset.json`, merging Enterprise, Mobile and ICS
+into one corpus and failing loudly if two of them ever put two names on one
+number; `build_f3_dataset.py`, `build_atlas_dataset.py` and
+`build_aadapt_dataset.py` do the fraud, the AI and the digital asset matrices.
+Then `build_actors_dataset.py` distills the MISP threat-actor galaxy into
+`actors-dataset.json`, and `build_countries_dataset.py` reads ISO 3166-1 out of
+the `iso-codes` package into `countries.json`. All six produce committed assets
+that `frontend/src/` fetches once, on demand.
+
+Adding a seventh, for a fifth framework, is a written-down sequence rather than
+an exploration:
+[docs/adding-a-framework.md](https://github.com/pakdekro/DrawMeAStix/blob/main/docs/adding-a-framework.md). So production data files are generated
 from `backend/`, and following a new version of a corpus means re-running its
 script and committing the output. The `Datasets` workflow does that every
 Monday and opens a pull request when something moved.

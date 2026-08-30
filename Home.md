@@ -25,6 +25,7 @@ This wiki deliberately does not restate the repository. Documentation that has t
 | What is this tool, how do I start it | [README](https://github.com/pakdekro/DrawMeAStix/blob/main/README.md) |
 | Where does my data live, what leaves the browser | [/about](https://app.drawmeastix.io/about) in the application |
 | What is a STIX object, what links to what | [/guide](https://app.drawmeastix.io/guide) in the application |
+| How a MITRE matrix is read, what one of its numbers becomes here | [/attack](https://app.drawmeastix.io/attack), [/f3](https://app.drawmeastix.io/f3), [/atlas](https://app.drawmeastix.io/atlas) and [/aadapt](https://app.drawmeastix.io/aadapt) in the application |
 | How are identifiers computed, and how do I check | [docs/identifiers.md](https://github.com/pakdekro/DrawMeAStix/blob/main/docs/identifiers.md) |
 | How do I report a vulnerability, how long is data kept | [SECURITY.md](https://github.com/pakdekro/DrawMeAStix/blob/main/SECURITY.md) |
 | What changed between versions | [CHANGELOG.md](https://github.com/pakdekro/DrawMeAStix/blob/main/CHANGELOG.md) |

@@ -50,12 +50,22 @@ never written. Run `npm test`, which is the same suite with the hook.
 **`golden-vectors.json` and `golden-bundle.json` are committed but generated.**
 Never edit them by hand. See [the golden vectors](#the-golden-vectors) below.
 
-**The three datasets under `frontend/public/` are committed but generated too.**
-`attack-dataset.json`, `actors-dataset.json` and `countries.json` come from
-three scripts under `backend/scripts/`, and the `Datasets` workflow regenerates
-them every Monday and opens a pull request when the content moved. Same rule:
-never edit them by hand. Run the actor script after the ATT&CK one, it reads
-its output to know which names are already resolved.
+**The six datasets under `frontend/public/` are committed but generated too.**
+`attack-dataset.json`, `f3-dataset.json`, `atlas-dataset.json`,
+`aadapt-dataset.json`, `actors-dataset.json` and `countries.json` come from six
+scripts under `backend/scripts/`, and the `Datasets` workflow regenerates them
+every Monday and opens a pull request when the content moved. Same rule: never
+edit them by hand. Order matters twice: run the F3 script after the ATT&CK one,
+because F3 reuses ATT&CK numbers and the build takes ATT&CK's spelling back for
+the ones they share, and run the actor script after it too, since it reads its
+output to know which names are already resolved.
+
+Adding a fifth knowledge base has its own page in the repository,
+[docs/adding-a-framework.md](https://github.com/pakdekro/DrawMeAStix/blob/main/docs/adding-a-framework.md),
+written the day the fourth went in. It opens on the question that decides
+everything after it: does the newcomer reuse somebody else's identifiers? F3
+does, ATLAS and AADAPT do not, and the answer changes what the dataset build
+has to do rather than what the interface looks like.
 
 ## Running the checks
 

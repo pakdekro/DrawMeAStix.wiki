@@ -116,7 +116,7 @@ Open the Objects panel from the left rail (`Ctrl+B` toggles it) and add:
 | Identity | `Aerodyne Industries` | Class: `organization` |
 | Threat Actor | `Passerine` | Kind: `group` (it changes the identifier that gets generated) |
 
-For the technique, use the **ATT&CK** panel on the rail instead of typing it: search `spearphishing`, and pick the row that reads *Spearphishing Link* with `T1566.002` beside it. Two techniques carry that exact name, and the identifier on the row is the only thing that separates them: the other one, `T1598.003`, is reconnaissance rather than initial access. The object arrives with that identifier already filled in. It is what a receiving platform deduplicates on, so a technique typed by hand deduplicates on its name alone and does it badly.
+For the technique, use the **Frameworks** panel on the rail instead of typing it, ATT&CK being the one it opens on: search `spearphishing`, and pick the row that reads *Spearphishing Link* with `T1566.002` beside it. Two techniques carry that exact name, and the identifier on the row is the only thing that separates them: the other one, `T1598.003`, is reconnaissance rather than initial access. The object arrives with that identifier already filled in. It is what a receiving platform deduplicates on, so a technique typed by hand deduplicates on its name alone and does it badly.
 
 Every creation selects the new object, so the Inspector on the right is already showing the record you just made.
 

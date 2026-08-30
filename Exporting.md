@@ -142,10 +142,16 @@ Under **Share** in the toolbar, or *Export image / PDF / Markdown…* in the com
 | Format | What you get |
 | --- | --- |
 | PNG / JPG | A capture of the whole graph, not only the visible part, at up to 4x resolution capped at 7000px on the longest side. Your layout is preserved exactly. |
-| PDF | The same capture (embedded as JPEG to keep the file light) on an A4 page, with the narrative as selectable text on the pages after it. |
+| PDF | The graph on a page of its own, painted in the canvas's own background so the picture is not a dark stamp on a white sheet, and the narrative as selectable text on portrait pages after it, one section per page. The capture is embedded as JPEG to keep the file light. |
 | Markdown | The graph redrawn as a `mermaid` diagram, not captured. Renders as a real diagram on GitHub, GitLab, Obsidian and VS Code. |
 
-The narrative checkbox (its label is still in French in the interface, *Inclure le récit*) appends the generated narrative: for PNG and JPG it composes a report image, for PDF it adds text pages, for Markdown it adds a *Narrative* section. The narrative is deterministic, built from the graph. No language model is involved anywhere in this tool.
+**Include the narrative** appends the graph read back as prose: for PNG and JPG it composes a report image, for PDF it adds text pages, for Markdown it adds a *Narrative* section. A report carries one thing the panel does not, the same chronology again per subject, because a report is read in one go and a 300px panel is read while working.
+
+**Draw the chronology as a timeline** is offered once something on the canvas carries a date, and only for the global chronology: a drawing per subject would be several pictures saying what the by-subject lists already say in less room. In Markdown it is a `mermaid` timeline, generated rather than drawn, since whoever opens the file renders it; in the image and in the PDF it is a rail with a dot per moment, drawn here because nothing downstream will do it for them. It shortens and says so: a URL loses its scheme and a label is cut past seventy characters, because a box of ninety characters is a paragraph in a frame. The list underneath is the same chronology in full.
+
+**Include my notes and opinions** is a separate choice from the one the bundle offers, because a platform and a colleague do not want the same candour.
+
+All of it is deterministic, built from the graph. No language model is involved anywhere in this tool.
 
 Markdown is the odd one out and the most useful of the three for a ticket or a wiki page: it stays diffable and searchable, where an image does not.
 

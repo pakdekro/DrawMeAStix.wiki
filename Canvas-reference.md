@@ -182,7 +182,7 @@ The magnifier on the rail opens one search field over four MITRE knowledge bases
 | ATLAS | Attacks on AI systems, sixteen tactics | `AML.T0051` |
 | AADAPT | Exchanges, wallets, contracts, bridges, eleven tactics | `ADT3003` |
 
-**F3 is the one that overlaps.** It reuses 43 ATT&CK techniques by number and six of its eight tactics are ATT&CK tactics. Since our identifiers are computed from the number alone, a technique reached through F3 and the same one reached through ATT&CK are one object, not two cards saying the same thing. The dataset build takes ATT&CK's spelling back for the shared ones, and a test holds that line. ATLAS and AADAPT borrow nothing: they cross-reference ATT&CK, which is not the same as being it, so `ADT1195` stays its own object next to `T1195`.
+**F3 is the one that overlaps.** It reuses 46 ATT&CK techniques by number and six of its eight tactics are ATT&CK tactics. Since our identifiers are computed from the number alone, a technique reached through F3 and the same one reached through ATT&CK are one object, not two cards saying the same thing. The dataset build takes ATT&CK's spelling back for the shared ones, and a test holds that line. ATLAS and AADAPT borrow nothing: they cross-reference ATT&CK, which is not the same as being it, so `ADT1195` stays its own object next to `T1195`.
 
 **What ends up in the bundle.** The card names the framework, the export writes an external reference to it, and F3, ATLAS and AADAPT references carry a url as well, because their sites are worth reaching and ATT&CK's does not need one. Absent means ATT&CK, so nothing already on a canvas changed meaning when the other three arrived.
 
